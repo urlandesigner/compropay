@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ComproPay – Wireframe v4: fluxo com animações e transições</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/device-frame.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: grid; grid-template-columns: 308px 1fr; overflow: hidden;
+    font-family: var(--font-body); color: var(--color-text);
+    background: radial-gradient(1200px 700px at 70% 40%, #efeaf7 0%, #e3e0ea 60%, #d9d6e0 100%);
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  input { font: inherit; color: inherit; }
+
+  /* ---------- Painel ---------- */
+  .panel { display: flex; flex-direction: column; min-height: 0; background: var(--color-surface); border-right: .5px solid var(--color-border); }
+
+  .panel__brand { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px; border-bottom: 1px solid var(--color-border); }
+  .panel__mark { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-brand-900) 100%); box-shadow: 0 3px 8px rgb(124 18 200 / .35); }
+  .panel__mark svg { width: 18px; height: 18px; }
+  .panel__brand-text { min-width: 0; }
+  .panel__title { margin: 0; font-family: var(--font-display); font-weight: var(--fw-black); font-size: 16px; color: var(--color-text); letter-spacing: -.01em; }
+  .panel__meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .panel__meta-dot { width: 6px; height: 6px; border-radius: 50%; background: #3ecf6e; box-shadow: 0 0 0 2.5px rgb(62 207 110 / .18); flex: none; }
+  .panel__meta-text { font: 500 11px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
+  .panel__toolbar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 14px 20px 10px; }
+  .tool-btn { height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface); font-size: 12px; font-weight: 600; color: var(--color-text); transition: border-color .15s, color .15s, background .15s; }
+  .tool-btn svg { flex: none; width: 15px; height: 15px; color: var(--color-text-muted); transition: color .15s; }
+  .tool-btn:hover { border-color: var(--color-brand); color: var(--color-brand-700); background: var(--color-surface-soft); }
+  .tool-btn:hover svg { color: var(--color-brand); }
+  .tool-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
+
+  .panel__search { position: relative; padding: 2px 20px 14px; }
+  .panel__search svg { position: absolute; left: 32px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--color-text-muted); pointer-events: none; }
+  .panel__search input { width: 100%; height: 38px; padding: 0 12px 0 34px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface-muted); font-size: 13px; }
+  .panel__search input:focus { outline: none; border-color: var(--color-brand); background: var(--color-surface); }
+  .panel__search input::placeholder { color: var(--color-text-muted); }
+
+  .panel__nav { flex: 1; overflow-y: auto; padding: 4px 12px 24px; }
+  .nav-group + .nav-group { margin-top: 2px; }
+  .nav-group__head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 9px; text-align: left; }
+  .nav-group__head:hover { background: var(--color-surface-muted); }
+  .nav-group__icon { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--color-purple-50); color: var(--color-brand); }
+  .nav-group__icon svg { width: 16px; height: 16px; }
+  .nav-group__label { flex: 1; font-size: 13.5px; font-weight: 700; color: var(--color-text); }
+  .nav-group__count { font: 600 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--color-text-muted); background: var(--color-surface-muted); padding: 3px 7px; border-radius: 999px; }
+  .nav-group__chevron { flex: none; width: 16px; height: 16px; color: var(--color-text-muted); transition: transform .15s; }
+  .nav-group__head[aria-expanded="true"] .nav-group__chevron { transform: rotate(180deg); }
+
+  .nav-group__list { list-style: none; margin: 2px 0 10px; padding: 0 0 0 38px; display: flex; flex-direction: column; gap: 1px; }
+  .nav-group__list[hidden] { display: none; }
+  .screen-link { position: relative; display: block; width: 100%; padding: 7px 10px; border-radius: 7px; text-align: left; font-size: 13px; color: var(--color-text-muted); }
+  .screen-link:hover { background: var(--color-surface-muted); color: var(--color-text); }
+  .screen-link[aria-current="true"] { background: var(--color-purple-50); color: var(--color-brand-900); font-weight: 700; box-shadow: inset 3px 0 0 var(--color-brand); }
+  .screen-link:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+  .tool-btn--wide { grid-column: 1 / -1; }
+
+  /* ---------- Modo apresentação ---------- */
+  body.is-presenting { grid-template-columns: 1fr; grid-template-rows: 1fr; background: radial-gradient(640px 640px at 50% 50%, var(--color-present-glow) 0%, transparent 70%), var(--color-present-bg); }
+  body.is-presenting .panel { display: none; }
+  .present-exit {
+    position: fixed; z-index: 10; top: var(--space-4); right: var(--space-4);
+    display: none; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-3);
+    border-radius: var(--radius-pill); background: rgb(255 255 255 / .10); border: 1px solid rgb(255 255 255 / .16);
+    color: var(--color-white); font-size: var(--fs-12); font-weight: var(--fw-semibold);
+    opacity: 0; transition: opacity .3s, background .15s;
+  }
+  .present-exit svg { width: 14px; height: 14px; }
+  .present-exit kbd { font: 600 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace; padding: 3px 5px; border-radius: 4px; background: rgb(255 255 255 / .14); }
+  .present-exit:hover { background: rgb(255 255 255 / .18); }
+  .present-exit:focus-visible { outline: 2px solid var(--color-purple-300); outline-offset: 2px; opacity: 1; }
+  body.is-presenting .present-exit { display: flex; }
+  body.is-presenting.is-awake .present-exit { opacity: 1; }
+  body.is-presenting:not(.is-awake) { cursor: none; }
+
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .panel { max-height: 44vh; border-right: 0; border-bottom: .5px solid var(--color-border); }
+  }
+.scrim{position:absolute;inset:0;background:var(--color-overlay)}
+.sheet .sheet__list{gap:28px}
+.sheet .pin-boxes{margin-top:0}
+.newcard-cta{padding-bottom:28px}
+.newcard{padding-bottom:20px}
+  body{display:grid}
+  .scn{margin:0 20px 10px;padding:12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-soft);font-size:12px;color:var(--color-text-muted);line-height:1.45}
+  .scn label{display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--color-text);font-weight:500;cursor:pointer}
+  .scn code{font:600 11px ui-monospace,Menlo,monospace;background:var(--color-purple-50);color:var(--color-brand-900);padding:1px 5px;border-radius:4px}
+  .scn b{display:block;color:var(--color-brand-900);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+  .rules{margin:0 20px 10px;padding:12px;border:1px solid var(--color-border);border-radius:10px;font-size:12px;line-height:1.45;color:var(--color-text);max-height:230px;overflow:auto}
+  .rules b{display:block;color:var(--color-brand-900);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}.rules p{margin:6px 0 0}
+  .tg{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;margin-right:2px;white-space:nowrap}
+  .tg--ok{background:var(--color-purple-100);color:var(--color-brand-900)}.tg--sec{background:var(--color-info-100);color:var(--color-info-700)}.tg--warn{background:var(--color-warning-100);color:var(--color-warning-700)}.tg--bench{background:var(--color-success-100);color:var(--color-success-700)}
+  .phone__screen .screen{display:none;width:434px;max-width:none;height:930px;min-height:0;margin:0!important;border-radius:0;box-shadow:none;overflow:hidden}
+  .phone__screen .screen.on{display:block}
+  .phone__screen .newcard-cta,.mini .newcard-cta{position:absolute!important}
+  .phone__screen{overflow:hidden}
+  .toast{position:absolute;z-index:6;left:24px;right:24px;bottom:44px;background:var(--color-brand-900);color:#fff;padding:12px 16px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}.toast.on{opacity:1}
+  [data-act],[data-key]{cursor:pointer}
+  .scrim{position:absolute;inset:0;background:var(--color-overlay);z-index:3}
+  .newcard-cta{display:flex;flex-direction:column;gap:12px;padding-bottom:28px}
+  .newcard-cta .btn-add{margin:0!important}
+  /* stepper */
+  .stepper{padding:4px 20px 0;display:flex;flex-direction:column;gap:8px}
+  .stepper__bars{display:flex;gap:6px}.stepper__bars i{flex:1;height:4px;border-radius:999px;background:var(--color-border)}.stepper__bars i.on{background:var(--color-brand)}
+  .stepper span{font-size:12px;font-weight:600;color:var(--color-text-muted)}
+  /* verificação */
+  .vf{display:flex;flex-direction:column;align-items:center;text-align:center;padding:90px 32px 0;gap:14px}
+  .orb{width:132px;height:132px;border-radius:50%;background:var(--color-purple-100);display:grid;place-items:center;box-shadow:0 0 0 16px rgb(124 18 200/.08),0 0 0 34px rgb(124 18 200/.04);margin-bottom:26px}.orb img{width:58px;height:58px}
+  .orb--ok{background:var(--color-success-100);box-shadow:0 0 0 14px rgb(34 180 71/.10)}.orb--warn{background:var(--color-danger-100);box-shadow:0 0 0 14px rgb(195 19 25/.08)}.state .orb{width:96px;height:96px;margin-bottom:12px}.state .orb img{width:44px;height:44px}
+  /* teclado */
+  .kpw{padding:36px 28px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
+  .kp-head{display:flex;flex-direction:column;gap:8px}
+  .dots{display:flex;gap:16px;margin-top:8px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--color-brand);transition:background .1s}.dots i.on{background:var(--color-brand)}
+  .dots.err i{border-color:var(--color-danger);background:var(--color-danger)}.dots.err{animation:shk .35s}
+  @keyframes shk{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .pips{display:flex;gap:6px}.pips i{width:28px;height:4px;border-radius:999px;background:var(--color-border)}.pips i.on{background:var(--color-danger)}
+  .kp-msg{margin:0;font-size:13px;font-weight:600;color:var(--color-danger)}
+  .kp-link{font-size:14px;font-weight:700;color:var(--color-brand)}
+  .keypad{position:absolute;left:24px;right:24px;bottom:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+  .key{height:68px;border-radius:18px;background:var(--color-surface);box-shadow:var(--shadow-sm);font-family:var(--font-display);font-size:28px;font-weight:600;color:var(--color-page-title);display:grid;place-items:center}
+  .key:active{background:var(--color-purple-100)}.key--ico{background:transparent;box-shadow:none}.key--ico img{width:28px;height:28px}
+  .cn{display:flex;gap:12px;align-items:center;font-size:20px;letter-spacing:.12em;color:var(--color-gray-400)}
+  .slots{display:flex;gap:4px;padding:8px 10px;border-radius:12px;background:var(--color-surface);border:2px solid var(--color-brand);box-shadow:0 0 0 4px rgb(124 18 200/.10)}
+  .slots i{width:20px;height:30px;display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--color-brand-900);font-size:22px;letter-spacing:0;border-bottom:2px solid var(--color-border-brand)}
+  .slots i.on{border-color:transparent}
+  /* revelar senha */
+  .rv{padding:20px 20px 0;display:flex;flex-direction:column;align-items:center;gap:26px}
+  .rv-card{width:100%;border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:20px;align-items:center;color:#fff;font-size:13px;background:linear-gradient(rgb(38 6 63/.80),rgb(38 6 63/.80)),url(assets/img/card-alimentacao-lg.png) center/cover}
+  .rv-digits{display:flex;gap:10px}.rv-digits b{width:62px;height:76px;border-radius:16px;display:grid;place-items:center;font-family:var(--font-display);font-size:38px;font-weight:700;background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.28)}
+  .rv-card--off .rv-digits b{font-size:22px;color:rgb(255 255 255/.7)}
+  .ring{position:relative;width:76px;height:76px}.ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:5}.ring__bg{stroke:var(--color-border)}.ring__fg{stroke:var(--color-brand);stroke-linecap:round;stroke-dasharray:163.4;stroke-dashoffset:0}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--color-brand-900)}
+  .rv-note{margin:0;text-align:center;font-size:13px;line-height:19px;color:var(--color-text-muted);padding:0 8px}
+  .rv-off{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}.rv-off img{width:36px;height:36px}.rv-off p{margin:0;text-align:center;font-size:14px;color:var(--color-text-muted)}
+  /* estados */
+  .state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:70px 28px 0}
+  .count{margin-top:10px;font-family:var(--font-display);font-size:44px;font-weight:800;color:var(--color-brand)}.count--txt{font-size:15px;font-weight:700;color:var(--color-danger-700)}
+  .state-rows{padding:0 20px;position:absolute;left:0;right:0;top:470px}
+  .spin{width:64px;height:64px;border-radius:50%;border:6px solid var(--color-purple-100);border-top-color:var(--color-brand);animation:sp 1s linear infinite;margin-bottom:10px}@keyframes sp{to{transform:rotate(360deg)}}
+  .prog2{list-style:none;margin:14px 0 0;padding:16px;width:100%;background:var(--color-surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:14px;text-align:left;font-size:14px;color:var(--color-text-muted)}
+  .prog2 li:before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--color-border-brand);margin-right:10px;vertical-align:-4px}
+  .prog2 li.done{color:var(--color-brand-900);font-weight:600}.prog2 li.done:before{background:var(--color-success-600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--color-success-600)}
+  .sms{width:100%;text-align:left;margin-top:8px}.sms small{display:block;text-align:center;font-size:11px;color:var(--color-text-muted);margin-bottom:6px}
+  .sms div{background:#e9e9eb;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:13px;line-height:18px;color:#111;max-width:300px}.sms b{display:block;margin-bottom:2px}
+  .scam{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:12px;border-radius:12px;background:var(--color-info-50);border:1px solid var(--color-info-100);font-size:12px;line-height:1.4;color:var(--color-info-700);text-align:left}.scam img{width:20px;height:20px;flex:none}
+  /* gerenciar bloqueado */
+  .ban-unlock{border-radius:var(--radius-md);padding:16px;color:#fff;background:linear-gradient(135deg,#450a70,#7511be);display:flex;flex-direction:column;gap:10px}
+  .ban-unlock__t{display:flex;gap:10px;align-items:center;font-size:15px}.ban-unlock__t img{width:22px;height:22px}.ban-unlock p{margin:0;font-size:13px;line-height:18px;font-weight:300;opacity:.92}
+  .btn-white{display:grid;place-items:center;height:46px;border-radius:8px;background:#fff;color:var(--color-brand-900);font-family:var(--font-display);font-weight:900;font-size:15px;margin-top:4px}
+  .btn-white--line{background:transparent;border:1.5px solid var(--color-danger-600);color:var(--color-danger-700)}
+  .ban-inel{display:flex;gap:12px;padding:16px;border-radius:var(--radius-md);background:var(--color-danger-50);border:1px solid var(--color-danger-100)}.ban-inel>img{width:24px;height:24px;flex:none;margin-top:2px}
+  .ban-inel b{font-size:14px;color:var(--color-danger-700)}.ban-inel p{margin:4px 0 8px;font-size:13px;line-height:18px;color:var(--color-text)}
+  /* foi você */
+  .tx2{margin-top:26px;padding:20px;background:var(--color-surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:14px}
+  .tx2__top{display:flex;gap:12px;align-items:center}.tx2__av{width:48px;height:48px;border-radius:50%;background:var(--color-purple-100);color:var(--color-brand-700);font-weight:800;display:grid;place-items:center}
+  .tx2__top b{display:block;font-size:15px;color:var(--color-brand-900)}.tx2__top span{font-size:12px;color:var(--color-text-muted)}
+  .tx2__val{font-family:var(--font-display);font-size:36px;font-weight:800;color:var(--color-page-title)}
+  .tx2__chips{display:flex;gap:8px}.tx2__chips em{font-style:normal;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--color-warning-100);color:var(--color-warning-700)}.tx2__chips em.mut{background:var(--color-surface-muted);color:var(--color-text-muted);font-weight:600}
+  .btn-danger-o{border-color:var(--color-danger-600)!important;color:var(--color-danger-700)!important}
+  .tl{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+  .tl li{position:relative;padding:0 0 26px 34px;display:flex;flex-direction:column;gap:2px}
+  .tl li:before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;border:2px solid var(--color-border-brand);background:#fff}
+  .tl li:after{content:"";position:absolute;left:9px;top:24px;bottom:2px;width:2px;background:var(--color-border-brand)}.tl li:last-child:after{display:none}
+  .tl li.done:before{background:var(--color-brand);border-color:var(--color-brand)}
+  .tl b{font-size:15px;color:var(--color-brand-900)}.tl span{font-size:13px;line-height:18px;color:var(--color-text-muted)}
+  /* modal biometria */
+  .bio-modal{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;padding:28px 24px 20px;background:#fff;border-radius:28px;text-align:center;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:6px;align-items:center}
+  .scan{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:var(--color-purple-100);animation:pl 1.4s infinite;margin-bottom:10px}.scan img{width:44px;height:44px}
+  @keyframes pl{0%{box-shadow:0 0 0 0 rgb(124 18 200/.35)}100%{box-shadow:0 0 0 24px rgb(124 18 200/0)}}
+  .bio-modal h3{margin:0;font-size:17px;color:var(--color-brand-900)}.bio-modal p{margin:0;font-size:13px;color:var(--color-text-muted)}.bio-modal a{margin-top:12px;font-size:14px;font-weight:700;color:var(--color-brand)}
+  /* galeria e bench */
+  .gallery{display:none;grid-column:2;overflow:auto;padding:28px 32px 40px}
+  body.is-grid #gallery,body.is-bench #bench,body.is-open #open{display:block}body.is-grid .stage,body.is-bench .stage,body.is-open .stage{display:none}body.is-presenting .gallery{display:none!important}
+  .gallery h2{margin:28px 0 14px;font-size:15px;font-weight:800;color:var(--color-page-title)}.gallery h2:first-child{margin-top:0}
+  .gal-grid{display:flex;flex-wrap:wrap;gap:28px 24px}
+  .mini{width:190px;cursor:pointer}.mini .sz{position:relative;width:190px;height:398px}.mini .phone{transform:scale(.42)}.mini .phone__screen .screen{display:block;pointer-events:none}
+  .mini p{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--color-text);text-align:center}.mini:hover p{color:var(--color-brand)}
+  .bt{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow-card);margin:8px 0}
+  .bt th,.bt td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--color-border);line-height:1.45}.bt th{background:var(--color-purple-50);color:var(--color-brand-900);font-size:12px}.bt td:first-child{font-weight:700;white-space:nowrap}
+  #bench p,#bench li,#open p,#open li{font-size:13px;line-height:1.5}#bench h2,#open h2{margin:28px 0 8px}#bench a{color:var(--color-brand);font-weight:600}
+  .caveat{padding:12px 14px;border-radius:10px;background:var(--color-warning-50);border:1px solid var(--color-warning-100);color:var(--color-warning-700)}
+  @media (max-width:760px){.gallery{grid-column:1}}
+
+.pwd-wrap{padding:24px 20px 0;display:flex;flex-direction:column;gap:14px}
+.pwd-card{background:var(--color-surface);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:22px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.pwd-card__l{font-size:13px;color:var(--color-text-muted)}
+.pwd-card__d{display:flex;justify-content:center;gap:14px;font-family:var(--font-display);font-weight:var(--fw-bold);font-size:34px;line-height:40px;color:var(--color-brand-900);min-height:40px;user-select:none;-webkit-user-select:none}
+.pwd-card__d b{width:24px;text-align:center;font-weight:inherit}
+.hold{height:52px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold.on{background:var(--color-purple-100)}
+.pwd-wrap .rv-note{text-align:left;padding:0}
+/* ===== v4: visual alinhado ao app + movimento ===== */
+:root{--ease-ios:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+.phone__screen .screen{display:none;position:absolute;inset:0;background:var(--color-bg);overflow:hidden}
+.phone__screen .screen.on,.phone__screen .screen.leaving{display:block}
+.phone__screen .screen.on{z-index:2}.phone__screen .screen.leaving{z-index:1;pointer-events:none}
+.phone__screen .screen.push-in{z-index:3;animation:pushIn .46s var(--ease-ios) both;box-shadow:-14px 0 32px rgb(38 6 63/.14)}
+.phone__screen .screen.push-out{z-index:2;animation:pushOut .46s var(--ease-ios) both}
+.phone__screen .screen.pop-in{z-index:2;animation:popIn .46s var(--ease-ios) both}
+.phone__screen .screen.pop-out{z-index:3;animation:popOut .46s var(--ease-ios) both;box-shadow:-14px 0 32px rgb(38 6 63/.14)}
+.phone__screen .screen.fade-in{z-index:3;animation:fadeIn .38s var(--ease-out) both}
+.phone__screen .screen.sheet-out{z-index:3}
+@keyframes pushIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pushOut{from{transform:none;filter:none}to{transform:translateX(-26%);filter:brightness(.9)}}
+@keyframes popIn{from{transform:translateX(-26%);filter:brightness(.9)}to{transform:none;filter:none}}
+@keyframes popOut{to{transform:translateX(100%)}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes tick{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes wave{0%,100%{transform:translateY(0) scale(1.18)}40%{transform:translateY(-9px) scale(1.18)}}
+@keyframes flip{from{opacity:0;transform:perspective(320px) rotateX(-80deg) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes beat{50%{transform:scale(1.14)}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes fi{from{opacity:0}}@keyframes fo{to{opacity:0}}
+/* feedback de toque */
+.btn-cta,.btn-add,.btn-sm,.link-sec,.manage-item,.key,.btn-white{transition:transform .16s var(--ease-out),opacity .16s,background-color .16s}
+.btn-cta:active,.btn-add:active,.btn-sm:active{transform:scale(.97)}
+.manage-item:active{transform:scale(.985);background:var(--color-purple-50)}
+.link-sec:active{opacity:.5}
+/* tipografia e blocos no padrão do app */
+.newcard-cta{gap:2px}
+.link-sec{display:grid;place-items:center;height:48px;font-family:var(--font-display);font-weight:var(--fw-black);font-size:16px;color:var(--color-brand)}.link-sec--danger{color:var(--color-danger-700)}
+.btn-sm{display:grid;place-items:center;height:46px;border-radius:6px;background:var(--color-brand);color:#fff;font-family:var(--font-display);font-weight:900;font-size:15px;margin-top:6px}
+.btn-sm--line{background:transparent;border:1.5px solid var(--color-danger-600);color:var(--color-danger-700)}
+.chip-ic{width:56px;height:56px;border-radius:16px;background:var(--color-purple-100);display:grid;place-items:center;margin-top:var(--space-6)}.chip-ic img{width:28px;height:28px}
+.chip-ic + .newcard__title{margin-top:24px}
+.chip-ic--danger{background:var(--color-danger-100)}.chip-ic--ok{background:var(--color-success-100)}
+.chip-ic.big{width:52px;height:52px;border-radius:0;background:transparent}
+.ck{width:52px;height:52px;fill:none;stroke:var(--color-success-600);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ck circle{stroke-dasharray:145;stroke-dashoffset:145;animation:draw .5s var(--ease-out) .45s forwards}
+.ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s var(--ease-out) .85s forwards}
+
+.stepper{padding-top:2px}.stepper__bars i{position:relative;overflow:hidden}
+.stepper__bars i.cur{background:var(--color-border)}.stepper__bars i.cur::after{content:"";position:absolute;inset:0;background:var(--color-brand);transform-origin:left;animation:grow .6s var(--ease-out) .25s both}
+.newcard .spin{margin:var(--space-6) 0 0;width:44px;height:44px;border-width:5px}.newcard .spin + .newcard__title{margin-top:24px}
+.state-rows{position:static;padding:0 20px;margin-top:6px}
+.count{margin-top:18px;font-variant-numeric:tabular-nums;font-size:40px}.count--txt{font-size:15px}
+.prog2{margin-top:22px}.prog2 li{transition:color .25s}.prog2 li.done:before{animation:tick .35s var(--ease-spring)}
+.sms,.scam{margin-top:14px}
+.tx2{margin-top:20px;box-shadow:var(--shadow-card)}.tx2__val{font-size:32px}
+.ban-unlock{background:var(--color-surface);color:var(--color-text);box-shadow:var(--shadow-card);gap:8px}
+.ban-unlock__t b{color:var(--color-brand-900);font-size:15px}.ban-unlock p{color:var(--color-text-muted);opacity:1;font-weight:400}
+.ban-inel .btn-sm{margin-top:4px}
+/* teclado */
+.kpw{padding:0 20px;gap:22px}.kp-head{align-self:stretch;text-align:left;gap:0}
+.dots{margin-top:16px}.cn{margin-top:22px}
+.dots i{transition:background .12s,transform .2s var(--ease-spring),border-color .12s}.dots i.on{transform:scale(1.18)}
+.dots.chk i{animation:wave .7s ease-in-out infinite}
+.dots.chk i:nth-child(2){animation-delay:.08s}.dots.chk i:nth-child(3){animation-delay:.16s}.dots.chk i:nth-child(4){animation-delay:.24s}.dots.chk i:nth-child(5){animation-delay:.32s}.dots.chk i:nth-child(6){animation-delay:.4s}
+.dots.okd i{background:var(--color-success-600);border-color:var(--color-success-600)}
+.slots{transition:border-color .2s,box-shadow .2s}.slots.chk{animation:beat .5s ease-in-out infinite}.slots.okd{border-color:var(--color-success-600);box-shadow:0 0 0 4px rgb(34 180 71/.14)}
+.slots i.on{animation:pop .22s var(--ease-spring)}
+.key{background:transparent;box-shadow:none;height:64px;border-radius:14px}
+.kp-msg{animation:up .3s var(--ease-out)}
+/* biometria em bottom sheet */
+.bio-sheet{z-index:4;padding:0 20px 28px}
+.bio-body{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:6px 0 12px}
+.scan{position:relative;width:84px;height:84px;border-radius:50%;background:var(--color-purple-100);display:grid;place-items:center;margin-bottom:10px;animation:pl 1.4s infinite;transition:background .3s}
+.scan img{width:40px;height:40px;transition:opacity .2s,transform .3s}
+.scan__ok{position:absolute;width:52px;height:52px;fill:none;stroke:var(--color-success-600);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;opacity:0}
+.bio-sheet.ok .scan{background:var(--color-success-100);animation:none}.bio-sheet.ok .scan img{opacity:0;transform:scale(.5)}.bio-sheet.ok .scan__ok{opacity:1;animation:draw .35s var(--ease-out) forwards}
+.bio-t{margin:0;font-size:16px;color:var(--color-brand-900)}.bio-p{margin:0;font-size:14px;color:var(--color-text-muted)}
+.screen.enter-sheet .bio-sheet{animation:sheetUp .5s var(--ease-ios) both}.screen.enter-sheet .scrim{animation:fi .35s both}
+.screen.sheet-out .bio-sheet{animation:sheetDown .32s var(--ease-ios) both}.screen.sheet-out .scrim{animation:fo .32s both}
+/* senha do cartão */
+.rv{gap:22px;padding-top:22px}
+.rv-digits b:nth-child(2){--k:1}.rv-digits b:nth-child(3){--k:2}.rv-digits b:nth-child(4){--k:3}
+.ring__fg{transition:stroke-dashoffset 1s linear,stroke .3s}.ring b{font-variant-numeric:tabular-nums}
+.ring.low .ring__fg{stroke:var(--color-danger)}.ring.low b{color:var(--color-danger);animation:beat 1s infinite}
+.toast{transform:translateY(14px);transition:opacity .25s,transform .4s var(--ease-ios)}.toast.on{transform:none}
+.mini .sz{transition:transform .25s var(--ease-out)}.mini:hover .sz{transform:translateY(-5px)}
+.mini .screen,.mini .screen *{animation:none!important}
+.mini .ck circle,.mini .ck path{stroke-dashoffset:0!important}
+.stepper + .newcard>:first-child,.stepper + .kpw .kp-head .newcard__title{margin-top:40px}
+.stepper + .newcard>.chip-ic + .newcard__title,.stepper + .newcard>.spin + .newcard__title{margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style></head>
+<body>
+<aside class="panel" aria-label="Telas do app">
+  <div class="panel__brand"><div class="panel__mark" aria-hidden="true">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M9 1.5 16 9l-7 7.5L2 9l7-7.5Z" fill="#fff" fill-opacity=".92"/><path d="M9 5 13 9l-4 4.5L5 9l4-4Z" fill="#7C12C8"/></svg>
+    </div>
+    <div class="panel__brand-text"><p class="panel__title">ComproPay · v4</p><div class="panel__meta"><span class="panel__meta-dot"></span><span class="panel__meta-text" id="meta">— telas</span></div></div>
+  </div>
+  <div class="panel__toolbar">
+    <button class="tool-btn" type="button" id="restart"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8a5.5 5.5 0 1 0 1.8-4.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.5 3v3.2h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Reiniciar</button>
+    <a class="tool-btn" id="gridbtn" href="#" onclick="return false"><svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="8.5" y="2.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="2.5" y="8.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="8.5" y="8.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/></svg> Ver todas as telas</a>
+    <button class="tool-btn tool-btn--wide" type="button" id="present" aria-keyshortcuts="P"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 5.2v3.6L9.6 7 6.5 5.2Z" fill="currentColor"/><path d="M5.5 14h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Apresentar</button>
+  <button class="tool-btn tool-btn--wide" type="button" id="benchbtn"><svg viewBox="0 0 16 16" fill="none"><path d="M3 13V7M8 13V3M13 13V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Ver bench</button><button class="tool-btn tool-btn--wide" type="button" id="openbtn"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4M8 5h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> Pontos em aberto</button></div>
+
+  <div class="scn"><b>Cenário</b>
+    <label><input type="checkbox" id="bioOn" checked> Usuário com biometria ativada</label>
+    <div style="margin-top:6px">Senha do app <code>123456</code> · Dígitos <code>4444</code><br>Digite no teclado da tela ou no seu. Erro só mostra uma mensagem.</div></div>
+  <div class="rules" id="rules"></div>
+  <div class="panel__search">
+    <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m13 13-2.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <input type="search" id="search" placeholder="Buscar tela…" aria-label="Buscar tela">
+  </div>
+  <nav class="panel__nav" id="list"></nav>
+</aside>
+<main class="stage" id="stage"><div class="sizer" id="sizer"><div class="phone" id="phone">
+  <div class="phone__btn phone__btn--action"></div><div class="phone__btn phone__btn--vol-up"></div><div class="phone__btn phone__btn--vol-down"></div><div class="phone__btn phone__btn--power"></div>
+  <div class="phone__screen" id="frame"><div class="island"></div><main class="screen" data-screen="list_ok"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><span class="topbar__back" hidden></span><h1 class="topbar__title">Cartões</h1><span></span></header><div class="cards-page"><div class="banner"><h2 class="banner__title">Usar saldo para pagar</h2><button class="switch" type="button" role="switch" aria-checked="true"></button></div><ul class="card-list"><li><article class="card card--lg" style="background-image:url(assets/img/card-alimentacao-lg.png)"><div class="card__top"><span class="card__chip">Alimentação</span><a class="link-more" data-act="manageOk" style="color:#fff">Gerenciar <img src="assets/icons/chevron-white.svg" alt=""></a></div><div class="card__balance"><div><div class="card__balance-label">Saldo do cartão</div><div class="card__balance-value">R$300,00</div></div><div class="card__status"><span>Principal</span><span class="card__number">•••• 8393</span></div></div></article></li><li><article class="card card--lg" style="background-image:url(assets/img/card-transporte-lg.png)"><div class="card__top"><span class="card__chip">Transporte</span><a class="link-more" data-act="manageBlk" style="color:#fff">Gerenciar <img src="assets/icons/chevron-white.svg" alt=""></a></div><div class="card__balance"><div><div class="card__balance-label">Saldo do cartão</div><div class="card__balance-value">R$200,00</div></div><div class="card__status"><span class="card__status-row"><img src="assets/icons/lock.svg" alt="">Bloqueado</span><span class="card__number">•••• 6399</span></div></div></article></li></ul><a data-act="oos" class="btn-add"><img src="assets/icons/plus-circle.svg" alt="">Adicionar cartão</a></div><nav class="tabbar"><div class="tabbar__group"><a data-act="oos" class="tabbar__item"><img src="assets/icons/nav-inicio-off.svg" alt="">Início</a><a data-act="oos" class="tabbar__item"><img src="assets/icons/nav-extrato.svg" alt="">Extrato</a></div><div class="tabbar__group"><a data-act="oos" class="tabbar__item" aria-current="page"><img src="assets/icons/nav-cartoes-on.svg" alt="">Cartões</a><a data-act="oos" class="tabbar__item"><img src="assets/icons/nav-ajuda.svg" alt="">Ajuda</a></div><a data-act="oos" class="tabbar__pay"><img src="assets/icons/nav-pagar.svg" alt="">Pagar</a></nav></main><main class="screen" data-screen="mgr_ok"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Gerenciar cartão</h1><span></span></header><div class="manage-card"><div class="manage-card__preview" style="background-image:url(assets/img/card-alimentacao-lg.png)"><span class="manage-card__chip">Alimentação</span><div class="manage-card__foot"><div><p>Saldo do cartão</p><p>R$300,00</p></div><div><p>Principal</p><p>•••• 8393</p></div></div></div><ul class="manage-list"><li><a data-act="verSenha" class="manage-item"><img src="assets/icons/new-eye.svg" alt=""><span>Ver senha</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item"><img src="assets/icons/receipt.svg" alt=""><span>Ver extrato</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item"><img src="assets/icons/card-rede.svg" alt=""><span>Rede credenciada</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item"><img src="assets/icons/card-lock.svg" alt=""><span>Bloquear cartão</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item manage-item--danger"><img src="assets/icons/card-excluir.svg" alt=""><span>Excluir cartão</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li></ul></div></main><main class="screen" data-screen="vf_pin"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Verificação</h1><span></span></header><div class="newcard" style="padding-bottom:0"><div class="chip-ic"><img src="assets/icons/new-face-brand.svg" alt=""></div><h2 class="newcard__title">Confirme que é você</h2><p class="newcard__lede">Para ver a senha do cartão final 8393, confirme sua identidade.</p></div><div class="newcard-cta"><a class="btn-cta" data-act="useBio">Usar biometria</a><a class="link-sec" data-act="usePwd">Usar a senha do app</a></div></main><main class="screen" data-screen="bio_pin"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Verificação</h1><span></span></header><div class="newcard" style="padding-bottom:0"><div class="chip-ic"><img src="assets/icons/new-face-brand.svg" alt=""></div><h2 class="newcard__title">Confirme que é você</h2><p class="newcard__lede">Para ver a senha do cartão final 8393, confirme sua identidade.</p></div><div class="newcard-cta"><a class="btn-cta" data-act="useBio">Usar biometria</a><a class="link-sec" data-act="usePwd">Usar a senha do app</a></div><div class="scrim"></div><div class="sheet bio-sheet"><div class="sheet__handle"></div><div class="bio-body"><div class="scan"><img src="assets/icons/new-face-brand.svg" alt=""><svg class="scan__ok" viewBox="0 0 52 52"><path d="m14 27 8 8 16-18"/></svg></div><h3 class="bio-t">Reconhecendo seu rosto</h3><p class="bio-p">Olhe para a tela do celular.</p></div><a class="link-sec" data-act="back">Cancelar</a></div></main><main class="screen" data-screen="pwd_pin"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Senha do app</h1><span></span></header><div class="kpw" data-kp="pwd" data-len="6"><div class="kp-head"><h2 class="newcard__title">Digite a senha do app</h2><p class="newcard__lede">Digite a senha que você usa para entrar no app. Ela é diferente da senha do cartão.</p></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="kp-msg" hidden></p></div><div class="keypad"><button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key key--ico" data-act="useBio" data-bio="1"><img src="assets/icons/new-face.svg" alt=""></button><button class="key" data-key="0">0</button><button class="key key--ico" data-key="del"><img src="assets/icons/new-backspace.svg" alt=""></button></div></main><main class="screen" data-screen="pin_show"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Senha do cartão</h1><span></span></header><div class="newcard" style="padding-bottom:0"><h2 class="newcard__title">Sua senha do cartão</h2><p class="newcard__lede">Segure o botão para ver. Ao soltar, a senha some.</p></div><div class="pwd-wrap"><div class="pwd-card"><span class="pwd-card__l">ComproCard •••• 8393</span><div class="pwd-card__d" data-v="4817"><b>•</b><b>•</b><b>•</b><b>•</b></div></div><a class="btn-add hold"><img src="assets/icons/new-eye-brand.svg" alt=""><span>Segurar para ver</span></a><p class="rv-note">Cuidado com quem está por perto. Nunca compartilhe: o ComproPay não pede sua senha por telefone, WhatsApp ou SMS.</p></div><div class="newcard-cta"><a class="btn-cta" data-act="manage">Concluir</a></div></main><main class="screen" data-screen="list_blk"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><span class="topbar__back" hidden></span><h1 class="topbar__title">Cartões</h1><span></span></header><div class="cards-page"><div class="banner"><h2 class="banner__title">Usar saldo para pagar</h2><button class="switch" type="button" role="switch" aria-checked="true"></button></div><ul class="card-list"><li><article class="card card--lg" style="background-image:url(assets/img/card-alimentacao-lg.png)"><div class="card__top"><span class="card__chip">Alimentação</span><a class="link-more" data-act="manageOk" style="color:#fff">Gerenciar <img src="assets/icons/chevron-white.svg" alt=""></a></div><div class="card__balance"><div><div class="card__balance-label">Saldo do cartão</div><div class="card__balance-value">R$300,00</div></div><div class="card__status"><span>Principal</span><span class="card__number">•••• 8393</span></div></div></article></li><li><article class="card card--lg" style="background-image:url(assets/img/card-transporte-lg.png)"><div class="card__top"><span class="card__chip">Transporte</span><a class="link-more" data-act="manageBlk" style="color:#fff">Gerenciar <img src="assets/icons/chevron-white.svg" alt=""></a></div><div class="card__balance"><div><div class="card__balance-label">Saldo do cartão</div><div class="card__balance-value">R$200,00</div></div><div class="card__status"><span class="card__status-row"><img src="assets/icons/lock.svg" alt="">Bloqueado</span><span class="card__number">•••• 6399</span></div></div></article></li></ul><a data-act="oos" class="btn-add"><img src="assets/icons/plus-circle.svg" alt="">Adicionar cartão</a></div><nav class="tabbar"><div class="tabbar__group"><a data-act="oos" class="tabbar__item"><img src="assets/icons/nav-inicio-off.svg" alt="">Início</a><a data-act="oos" class="tabbar__item"><img src="assets/icons/nav-extrato.svg" alt="">Extrato</a></div><div class="tabbar__group"><a data-act="oos" class="tabbar__item" aria-current="page"><img src="assets/icons/nav-cartoes-on.svg" alt="">Cartões</a><a data-act="oos" class="tabbar__item"><img src="assets/icons/nav-ajuda.svg" alt="">Ajuda</a></div><a data-act="oos" class="tabbar__pay"><img src="assets/icons/nav-pagar.svg" alt="">Pagar</a></nav></main><main class="screen" data-screen="mgr_blk"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Gerenciar cartão</h1><span></span></header><div class="manage-card"><div class="manage-card__preview" style="background-image:url(assets/img/card-transporte-lg.png)"><span class="manage-card__chip">Transporte</span><div class="manage-card__foot"><div><p>Saldo do cartão</p><p>R$200,00</p></div><div><p class="card__status-row" style="display:inline-flex;gap:4px;align-items:center"><img src="assets/icons/lock.svg" alt="">Bloqueado</p><p>•••• 6399</p></div></div></div><div class="ban-unlock"><div class="ban-unlock__t"><img src="assets/icons/new-shield.svg" alt=""><b>Cartão bloqueado por segurança</b></div><p>Este cartão foi bloqueado pelo antifraude. Você pode liberá-lo pelo app.</p><a class="btn-sm" data-act="unlock">Desbloquear cartão</a></div><ul class="manage-list"><li><a data-act="oos" class="manage-item"><img src="assets/icons/receipt.svg" alt=""><span>Ver extrato</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item"><img src="assets/icons/card-rede.svg" alt=""><span>Rede credenciada</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item manage-item--danger"><img src="assets/icons/card-excluir.svg" alt=""><span>Excluir cartão</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li></ul></div></main><main class="screen" data-screen="mgr_inel"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Gerenciar cartão</h1><span></span></header><div class="manage-card"><div class="manage-card__preview" style="background-image:url(assets/img/card-transporte-lg.png)"><span class="manage-card__chip">Transporte</span><div class="manage-card__foot"><div><p>Saldo do cartão</p><p>R$200,00</p></div><div><p class="card__status-row" style="display:inline-flex;gap:4px;align-items:center"><img src="assets/icons/lock.svg" alt="">Bloqueado</p><p>•••• 6399</p></div></div></div><div class="ban-inel"><img src="assets/icons/new-alert-danger.svg" alt=""><div><b>Este cartão não pode ser liberado pelo app</b><p>Fale com o atendimento para entender o motivo e o que fazer.</p><a class="btn-sm btn-sm--line" data-act="support">Falar com atendimento</a></div></div><ul class="manage-list"><li><a data-act="oos" class="manage-item"><img src="assets/icons/receipt.svg" alt=""><span>Ver extrato</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item"><img src="assets/icons/card-rede.svg" alt=""><span>Rede credenciada</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li><li><a data-act="oos" class="manage-item manage-item--danger"><img src="assets/icons/card-excluir.svg" alt=""><span>Excluir cartão</span><img src="assets/icons/chevron-muted.svg" alt=""></a></li></ul></div></main><main class="screen" data-screen="vf_unlock"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Verificação</h1><span></span></header><div class="stepper"><div class="stepper__bars"><i class="on cur"></i><i class=""></i><i class=""></i></div><span>Passo 1 de 3</span></div><div class="newcard" style="padding-bottom:0"><div class="chip-ic"><img src="assets/icons/new-face-brand.svg" alt=""></div><h2 class="newcard__title">Confirme que é você</h2><p class="newcard__lede">Para liberar o cartão final 6399, confirme sua identidade.</p></div><div class="newcard-cta"><a class="btn-cta" data-act="useBio">Usar biometria</a><a class="link-sec" data-act="usePwd">Usar a senha do app</a></div></main><main class="screen" data-screen="bio_unlock"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Verificação</h1><span></span></header><div class="stepper"><div class="stepper__bars"><i class="on cur"></i><i class=""></i><i class=""></i></div><span>Passo 1 de 3</span></div><div class="newcard" style="padding-bottom:0"><div class="chip-ic"><img src="assets/icons/new-face-brand.svg" alt=""></div><h2 class="newcard__title">Confirme que é você</h2><p class="newcard__lede">Para liberar o cartão final 6399, confirme sua identidade.</p></div><div class="newcard-cta"><a class="btn-cta" data-act="useBio">Usar biometria</a><a class="link-sec" data-act="usePwd">Usar a senha do app</a></div><div class="scrim"></div><div class="sheet bio-sheet"><div class="sheet__handle"></div><div class="bio-body"><div class="scan"><img src="assets/icons/new-face-brand.svg" alt=""><svg class="scan__ok" viewBox="0 0 52 52"><path d="m14 27 8 8 16-18"/></svg></div><h3 class="bio-t">Reconhecendo seu rosto</h3><p class="bio-p">Olhe para a tela do celular.</p></div><a class="link-sec" data-act="back">Cancelar</a></div></main><main class="screen" data-screen="pwd_unlock"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Senha do app</h1><span></span></header><div class="stepper"><div class="stepper__bars"><i class="on cur"></i><i class=""></i><i class=""></i></div><span>Passo 1 de 3</span></div><div class="kpw" data-kp="pwd" data-len="6"><div class="kp-head"><h2 class="newcard__title">Digite a senha do app</h2><p class="newcard__lede">Digite a senha que você usa para entrar no app. Ela é diferente da senha do cartão.</p></div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="kp-msg" hidden></p></div><div class="keypad"><button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><button class="key key--ico" data-act="useBio" data-bio="1"><img src="assets/icons/new-face.svg" alt=""></button><button class="key" data-key="0">0</button><button class="key key--ico" data-key="del"><img src="assets/icons/new-backspace.svg" alt=""></button></div></main><main class="screen" data-screen="digits"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Confirme seu cartão</h1><span></span></header><div class="stepper"><div class="stepper__bars"><i class="on"></i><i class="on cur"></i><i class=""></i></div><span>Passo 2 de 3</span></div><div class="kpw" data-kp="digits" data-len="4"><div class="kp-head"><h2 class="newcard__title">Qual é o terceiro grupo do cartão?</h2><p class="newcard__lede">Informe os 4 dígitos do meio do seu ComproCard. Não pedimos os finais porque eles já aparecem no app.</p></div><div class="cn"><span>••••</span><span>••••</span><b class="slots"><i></i><i></i><i></i><i></i></b><span>••••</span></div><p class="kp-msg" hidden></p></div><div class="keypad"><button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button><button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button><button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button><span></span><button class="key" data-key="0">0</button><button class="key key--ico" data-key="del"><img src="assets/icons/new-backspace.svg" alt=""></button></div></main><main class="screen" data-screen="proc"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Liberando</h1><span></span></header><div class="stepper"><div class="stepper__bars"><i class="on"></i><i class="on"></i><i class="on cur"></i></div><span>Passo 3 de 3</span></div><div class="newcard" style="padding-bottom:0"><div class="spin"></div><h2 class="newcard__title">Liberando seu cartão</h2><p class="newcard__lede">Isso leva só alguns segundos.</p><ul class="prog2"><li data-i="0">Cartão desbloqueado</li><li data-i="1">Senha anterior invalidada</li><li data-i="2">Enviando nova senha por SMS</li></ul></div></main><main class="screen" data-screen="ok"><div class="statusbar" aria-hidden="true"><span>9:41</span><span class="statusbar__icons"><img src="assets/icons/statusbar-cellular.svg" alt=""><img src="assets/icons/statusbar-wifi.svg" alt=""><svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#000" opacity=".35"/><path d="M25 4.5v4c.8-.3 1.5-1.1 1.5-2s-.7-1.7-1.5-2Z" fill="#000" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#000"/></svg></span></div><header class="topbar"><a class="topbar__back" data-act="back"><img src="assets/icons/arrow-left.svg" alt=""></a><h1 class="topbar__title">Concluído</h1><span></span></header><div class="stepper"><div class="stepper__bars"><i class="on"></i><i class="on"></i><i class="on cur"></i></div><span>Passo 3 de 3</span></div><div class="newcard" style="padding-bottom:0"><div class="chip-ic chip-ic--ok big"><svg class="ck" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="m15 27 8 8 15-17"/></svg></div><h2 class="newcard__title">Cartão desbloqueado</h2><p class="newcard__lede">Sua senha anterior foi invalidada. Enviamos a nova senha por SMS para o celular final 9876.</p></div><div class="newcard-cta"><a class="btn-cta" data-act="finish">Voltar ao cartão</a></div></main><div class="toast"></div><div class="phone__glare"></div><div class="indicator"></div></div>
+</div></div></main>
+<section class="gallery" id="gallery"></section>
+<section class="gallery" id="bench">
+<h2 style="margin-top:0">Bench: como os apps fazem</h2>
+<p class="caveat">Evidência limitada: busca na web, majoritariamente blogs de terceiros e trechos de páginas oficiais. Não abri as páginas oficiais (rede bloqueada) e não testei os apps. Confirmar antes de decidir.</p>
+<h2>Ver senha do cartão</h2>
+<table class="bt"><tr><th>App</th><th>Onde fica</th><th>Como valida</th><th>Observação</th></tr>
+<tr><td>Nubank</td><td>Perfil → Segurança → "Consultar senha de 4 dígitos"</td><td>Os guias divergem: facial, senha do app ou biometria</td><td>Senha do cartão (4) separada da senha do app (8)</td></tr>
+<tr><td>Inter</td><td>Cartões → engrenagem → Cartão → "Ver a senha do cartão"</td><td>Autenticação pelo i-safe</td><td>Fonte oficial (blog do Inter)</td></tr>
+<tr><td>C6 Bank</td><td>Cartões → Todos</td><td>Não encontrado</td><td>Blog oficial separa senha do cartão (4) da do app (6)</td></tr>
+<tr><td>Revolut</td><td>Cartão → "Show My Pin"</td><td>Não encontrado</td><td>PIN só no app, após ativar o cartão físico</td></tr>
+<tr><td>Mercado Pago</td><td>Não encontrado</td><td>Não encontrado</td><td>Resultados não mostram como ver a senha</td></tr></table>
+<h2>Desbloquear cartão bloqueado</h2>
+<table class="bt"><tr><th>App</th><th>Como funciona</th></tr>
+<tr><td>Nubank</td><td>Bloqueio automático em transação suspeita. Reconhece a compra: desbloqueio imediato. Não reconhece: chat com especialista; fraude confirmada gera estorno e cancelamento.</td></tr>
+<tr><td>Inter</td><td>Só encontrei o desbloqueio de cartão novo. Nada sobre bloqueio de segurança.</td></tr>
+<tr><td>C6 Bank</td><td>Confirma os 4 últimos dígitos do cartão e toca em desbloquear. Suspeita de fraude: atendimento.</td></tr>
+<tr><td>Revolut</td><td>Bloqueio do sistema de segurança é reativado em Cartões. Não reconhece o pagamento: manter bloqueado. 3 PINs errados bloqueiam.</td></tr>
+<tr><td>Mercado Pago</td><td>Desbloqueio 100% no app. Bloqueio por tentativas erradas: abrir o app para desbloquear ou redefinir a senha.</td></tr></table>
+<h2>O que foi redesenhado</h2>
+<ul>
+<li><b>Verificação de identidade em tela cheia</b>, biometria primeiro e senha como alternativa, no lugar do bottom sheet com texto.</li>
+<li><b>Senha do app com teclado numérico próprio</b> e indicadores de bolinhas, com erro animado.</li>
+<li><b>Senha do cartão em tela cheia</b>, sobre a arte do cartão.</li>
+<li><b>Desbloqueio em 3 passos com indicador de progresso:</b> Identidade → Dígitos → Concluído.</li>
+<li><b>Dígitos do cartão</b> mostrados no número mascarado, com o grupo pedido em destaque.</li>
+<li><b>Aviso de bloqueio na tela do cartão</b>, com a ação de desbloquear, em vez de um item perdido na lista.</li>
+<li><b>Sucesso enxuto</b>: ícone, título, uma frase e um botão, como "Seu cartão está pronto" no app.</li>
+<li><b>Ideias do bench deixadas de fora</b> por não estarem no escopo: "Foi você?", bloqueio após erros, tempo de exibição da senha e tela de falha no SMS. Estão em "Pontos em aberto".</li>
+<li><b>Mantido por exigência do escopo:</b> reset da senha e envio por SMS após o desbloqueio. Nenhum app pesquisado citou isso: mais segurança, mais atrito.</li></ul>
+<h2>Fontes</h2>
+<ul>
+<li><a href="https://blog.inter.co/como-saber-a-senha-do-cartao-inter/">Inter: como saber a senha do cartão</a></li>
+<li><a href="https://blog.inter.co/como-desbloquear-cartao-inter/">Inter: como desbloquear cartão</a></li>
+<li><a href="https://www.c6bank.com.br/blog/como-consulto-a-senha-do-meu-cartao-do-c6-bank">C6 Bank: consultar a senha do cartão</a></li>
+<li><a href="https://www.c6bank.com.br/blog/como-desbloquear-meu-cartao-do-c6-bank">C6 Bank: desbloquear cartão</a></li>
+<li><a href="https://help.revolut.com/en-BR/help/cards/card-pin/i-have-exceeded-all-my-pin-attempts/">Revolut: PIN excedido</a></li>
+<li><a href="https://help.revolut.com/de-LU/help/card-payments-withdrawals/paying-by-card-issues/i-suspect-that-my-card-is-blocked/">Revolut: cartão bloqueado</a></li>
+<li><a href="https://www.mercadopago.com.br/blog/desbloquear-cartao-mercado-pago-recem-recebido">Mercado Pago: desbloquear cartão</a></li>
+<li><a href="https://seucreditodigital.com.br/descubra-como-ver-a-senha-do-cartao-do-nubank-no-aplicativo/">Nubank (terceiro): ver senha</a></li>
+<li><a href="https://seucreditodigital.com.br/nubank-pode-bloquear-seu-cartao-se-isso-acontecer/">Nubank (terceiro): cartão bloqueado</a></li></ul>
+</section>
+<section class="gallery" id="open">
+<h2 style="margin-top:0">Pontos em aberto</h2>
+<p>O protótipo segue o escopo recebido. Estes pontos <b>não estão no escopo</b> e precisam de decisão. Hoje o protótipo mostra apenas uma mensagem de erro simples e nenhuma tela extra.</p>
+<table class="bt"><tr><th>#</th><th>Ponto</th><th>Pergunta</th></tr>
+<tr><td>1</td><td>Erro na senha do app</td><td>Existe limite de tentativas? Reaproveitar a regra do login (limite, tempo de bloqueio, mensagem)?</td></tr>
+<tr><td>2</td><td>Erro nos 4 dígitos do cartão</td><td>Quantas tentativas? O que acontece ao estourar (bloqueia o desbloqueio, encaminha ao atendimento)?</td></tr>
+<tr><td>3</td><td>Exibição da senha do cartão</td><td>Segurar para ver (como no protótipo), tocar para mostrar com tempo limite, ou sempre visível? A senha é um dado sensível e a tela pode ser vista por quem está por perto.</td></tr>
+<tr><td>4</td><td>Falha no reset ou no SMS</td><td>Desfazer o desbloqueio ou só reenviar o SMS? Precisa de tela de erro?</td></tr>
+<tr><td>5</td><td>Reconhecer a compra</td><td>Perguntar "foi você?" antes de validar a identidade, como Nubank e Revolut, ou ir direto à validação?</td></tr>
+<tr><td>6</td><td>Esqueci a senha do app</td><td>Oferecer o atalho de recuperação durante a validação?</td></tr>
+<tr><td>7</td><td>Elegibilidade</td><td>Quais motivos de bloqueio não podem ser desbloqueados por este fluxo (perda/roubo, judicial, inadimplência, backoffice)?</td></tr>
+<tr><td>8</td><td>Tamanhos das senhas</td><td>Senha do app (aqui: 6 dígitos) e senha do cartão (aqui: 4 dígitos).</td></tr>
+<tr><td>9</td><td>"Ver senha" em cartão bloqueado ou cancelado</td><td>Esconder o botão nesses casos?</td></tr>
+<tr><td>10</td><td>Troca recente de chip ou celular</td><td>Reter o autoatendimento por X dias antes de enviar a nova senha por SMS?</td></tr>
+<tr><td>11</td><td>Recusa do backend após as validações</td><td>Se a elegibilidade for recusada depois de a pessoa validar identidade e dígitos, qual mensagem e tela mostrar?</td></tr>
+<tr><td>12</td><td>Conteúdo do SMS</td><td>O SMS leva a nova senha em si ou um link? Definir o texto do SMS.</td></tr>
+<tr><td>13</td><td>Itens de apoio incluídos por mim</td><td>Barra de passos (3 passos) e bloqueio de print: manter? Aviso antigolpe (visto no bench) ficou de fora.</td></tr></table>
+</section>
+<button class="present-exit" type="button" id="present-exit"><svg viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Sair<kbd>Esc</kbd></button>
+<script>
+var ICONS = {"eye": "<path d=\"M2 9c1.2-3 3.9-5 7-5s5.8 2 7 5c-1.2 3-3.9 5-7 5s-5.8-2-7-5Z\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"9\" cy=\"9\" r=\"2.2\" stroke=\"currentColor\" stroke-width=\"1.4\"/>", "shield": "<path d=\"M9 15.5s5.5-2.7 5.5-6.8V4.2L9 2.3 3.5 4.2v4.5c0 4.1 5.5 6.8 5.5 6.8Z\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"m6.6 8.8 1.8 1.8 3-3.2\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"}, CHEVRON = '<path d="M5 7l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+var GROUPS = [{"id": "f1", "name": "Ver senha do cartão", "icon": "eye", "card": "ok", "ctx": "pin", "items": [["list_ok", "Meus cartões"], ["mgr_ok", "Gerenciar cartão"], ["vf_pin", "Confirmar identidade"], ["bio_pin", "Biometria"], ["pwd_pin", "Senha do app"], ["pin_show", "Senha exibida"]]}, {"id": "f2", "name": "Desbloqueio antifraude", "icon": "shield", "card": "blk", "ctx": "unlock", "items": [["list_blk", "Meus cartões"], ["mgr_blk", "Gerenciar cartão bloqueado"], ["mgr_inel", "Cartão inelegível"], ["vf_unlock", "Confirmar identidade"], ["bio_unlock", "Biometria"], ["pwd_unlock", "Senha do app"], ["digits", "Dígitos do cartão"], ["proc", "Liberando"], ["ok", "Cartão desbloqueado"]]}], NAMES = {"list_ok": "1.0 Meus cartões", "mgr_ok": "1.1 Gerenciar cartão", "vf_pin": "1.2 Confirmar identidade", "bio_pin": "1.3 Biometria", "pwd_pin": "1.4 Senha do app", "pin_show": "1.5 Senha exibida", "list_blk": "2.0 Meus cartões", "mgr_blk": "2.1 Gerenciar cartão bloqueado", "mgr_inel": "2.2 Cartão inelegível", "vf_unlock": "2.3 Confirmar identidade", "bio_unlock": "2.4 Biometria", "pwd_unlock": "2.5 Senha do app", "digits": "2.6 Dígitos do cartão", "proc": "2.7 Liberando", "ok": "2.8 Cartão desbloqueado"}, RULES = {"list_ok": [["Tela existente", "Lista de cartões do app, sem mudança."]], "mgr_ok": [["Escopo", "Botão \"Ver senha\" na tela de detalhe do cartão."], ["A confirmar", "Esconder \"Ver senha\" quando o cartão está bloqueado ou cancelado."], ["Bench", "Inter e Nubank deixam \"Ver senha\" em Segurança/ajustes do cartão. Aqui fica no detalhe, como pede o escopo."]], "vf_pin": [["Escopo", "Validar por biometria ou pela senha de acesso ao app. Biometria só para quem a tem habilitada (sem ela, a senha vira o botão principal)."], ["Bench", "Biometria primeiro, senha como alternativa: Nubank e Inter (i-safe) fazem a validação reforçada antes de mostrar a senha."]], "bio_pin": [["Escopo", "Biometria nativa do aparelho (aqui simulada)."], ["Segurança", "A validação gera um token de uso único e curto para liberar a consulta."]], "pwd_pin": [["Escopo", "Senha de acesso ao app."], ["Bench", "Nubank (8) e C6 (6) separam senha do app e senha do cartão (4). O texto deixa isso explícito."], ["A confirmar", "Tamanho da senha do app (aqui: 6) e regra para erros (ver Pontos em aberto). Aqui o erro só mostra uma mensagem."]], "pin_show": [["Escopo", "Depois da validação, a senha do cartão é exibida."], ["Segurança", "A senha fica mascarada e só aparece enquanto o botão é mantido pressionado, para quem está por perto não ler a tela."], ["Escopo", "Endpoint novo para consultar a senha do cartão, só após a validação de identidade."], ["Escopo", "Consulta segura: sem exposição indevida em logs ou respostas desprotegidas (sem log da senha, sem cache, resposta no-store)."], ["A confirmar", "Bloquear print e gravação de tela nesta tela."], ["Auditoria", "Usuário, cartão, data, dispositivo e método de validação. Nunca a senha."], ["Bench", "Aviso antigolpe (C6, Mercado Pago e Nubank)."], ["A confirmar", "Formato de exibição (segurar para ver, tocar para mostrar ou sempre visível) e tamanho da senha (aqui: 4 dígitos). Ver Pontos em aberto."]], "list_blk": [["Tela existente", "O cartão bloqueado já aparece com cadeado no app."]], "mgr_blk": [["Escopo", "Desbloqueio só para cartões bloqueados por regra ou ação de antifraude, depois de validar a elegibilidade."], ["Bench", "Em vez de um item perdido na lista, um aviso destacado explica o bloqueio e oferece a ação. Vai direto à validação de identidade, como pede o escopo."]], "mgr_inel": [["Escopo", "Bloqueios que não podem ser removidos por este fluxo não oferecem o desbloqueio."], ["A confirmar", "Quais motivos são inelegíveis (ex.: perda/roubo, judicial, inadimplência, backoffice)."]], "vf_unlock": [["Escopo", "Validar por biometria ou senha de acesso ao app (mesmo componente do fluxo 1)."]], "bio_unlock": [["Escopo", "Biometria nativa do aparelho (aqui simulada)."]], "pwd_unlock": [["Escopo", "Senha de acesso ao app."], ["A confirmar", "Regra para erros: ver Pontos em aberto."]], "digits": [["Escopo", "Validação adicional: os 4 penúltimos dígitos do ComproCard vinculado. Ex.: 6392 3375 4444 8888, informar 4444."], ["Bench", "C6 pede os 4 últimos. Aqui é o terceiro grupo, porque os finais já aparecem no app e não provam nada."], ["Segurança", "Os dígitos digitados aparecem mascarados (•), como uma senha, para quem está por perto não ler."], ["Auditoria", "Registrar que a validação foi feita e o resultado (data, dispositivo). Nunca guardar o valor informado."], ["A confirmar", "Regra para erros: ver Pontos em aberto."]], "proc": [["Escopo", "Endpoint novo para desbloquear cartões bloqueados por regras ou ação de antifraude, com validação de elegibilidade, identidade e dígitos no servidor."], ["Escopo", "Após o desbloqueio: resetar a senha do cartão e enviar a nova senha por SMS."], ["Auditoria", "Registrar desbloqueio, reset e cada validação: método, resultado, dispositivo, IP, data e hora e telefone mascarado."], ["Bench", "Nenhum app pesquisado citou reset de senha após o desbloqueio. É exigência do escopo: mais segurança, mais atrito."]], "ok": [["Escopo", "Nova senha por SMS ao celular cadastrado; a anterior deixa de valer."], ["A confirmar", "Risco de troca de chip ou celular recente: reter o autoatendimento por X dias?"]]}, START = 'list_ok';
+var fr = document.getElementById('frame'), list = document.getElementById('list'), meta = document.getElementById('meta');
+var $ = function (s) { return fr.querySelector(s); };
+var st = {card: 'ok', ctx: 'pin', pwdTry: 0, digTry: 0, fail: false, cur: null, timers: [], iv: null, buf: ''};
+var groupOf = {}, total = 0;
+var bioOn = function () { return document.getElementById('bioOn').checked; };
+
+GROUPS.forEach(function (g) {
+  var wrap = document.createElement('div'); wrap.className = 'nav-group';
+  var head = document.createElement('button'); head.type = 'button'; head.className = 'nav-group__head'; head.setAttribute('aria-expanded', 'false');
+  head.innerHTML = '<span class="nav-group__icon"><svg viewBox="0 0 18 18" fill="none">' + ICONS[g.icon] + '</svg></span><span class="nav-group__label">' + g.name + '</span><span class="nav-group__count">' + g.items.length + '</span><svg class="nav-group__chevron" viewBox="0 0 18 18" fill="none">' + CHEVRON + '</svg>';
+  wrap.appendChild(head);
+  var ul = document.createElement('ul'); ul.className = 'nav-group__list'; ul.hidden = true;
+  g.items.forEach(function (it) {
+    groupOf[it[0]] = wrap; total++;
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'screen-link'; b.textContent = it[1]; b.dataset.name = it[0]; b.dataset.label = (g.name + ' ' + it[1]).toLowerCase();
+    b.addEventListener('click', function () { jump(it[0], g); });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  wrap.appendChild(ul);
+  head.addEventListener('click', function () { var o = head.getAttribute('aria-expanded') !== 'true'; head.setAttribute('aria-expanded', o ? 'true' : 'false'); ul.hidden = !o; });
+  list.appendChild(wrap);
+});
+meta.textContent = total + ' telas';
+function openGroup(w) { w.querySelector('.nav-group__head').setAttribute('aria-expanded', 'true'); w.querySelector('.nav-group__list').hidden = false; }
+function closeOthers(x) { [].forEach.call(list.querySelectorAll('.nav-group'), function (w) { if (w !== x) { w.querySelector('.nav-group__head').setAttribute('aria-expanded', 'false'); w.querySelector('.nav-group__list').hidden = true; } }); }
+function mark(name) { [].forEach.call(list.querySelectorAll('.screen-link'), function (el) { el.setAttribute('aria-current', el.dataset.name === name ? 'true' : 'false'); }); var g = groupOf[name]; if (g) { closeOthers(g); openGroup(g); } }
+var TAGCLS = {'Escopo': 'ok', 'Tela existente': 'ok', 'Segurança': 'sec', 'Auditoria': 'sec', 'A confirmar': 'warn', 'Bench': 'bench'};
+function renderRules(id) { document.getElementById('rules').innerHTML = '<b>Regras desta tela</b>' + (RULES[id] || []).map(function (x) { return '<p><i class="tg tg--' + (TAGCLS[x[0]] || 'ok') + '">' + x[0] + '</i> ' + x[1] + '</p>'; }).join(''); }
+function clr() { st.timers.forEach(clearTimeout); st.timers = []; clearInterval(st.iv); }
+function toast(t) { var e = fr.querySelector('.toast'); e.textContent = t; e.classList.add('on'); clearTimeout(st.tt); st.tt = setTimeout(function () { e.classList.remove('on'); }, 1800); }
+function mmss(n) { return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); }
+
+var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ANIMS = ['push-in', 'push-out', 'pop-in', 'pop-out', 'fade-in', 'sheet-out', 'enter', 'enter-sheet', 'leaving'];
+var DEPTH = {list_ok: 0, list_blk: 0, mgr_ok: 1, mgr_blk: 1, mgr_inel: 1, vf_pin: 2, bio_pin: 2, pwd_pin: 3, pin_show: 4,
+  vf_unlock: 2, bio_unlock: 2, pwd_unlock: 3, digits: 4, proc: 5, ok: 5};
+var STAG = '.chip-ic:not(.big):not(.shk),.newcard__title,.newcard__lede,.tx2,.tl li,.sms,.scam,.prog2,.ban-unlock,.ban-inel,.manage-list li,.state-rows,.rv-card,.rv-note,.rv-off,.count,.cn,.keypad,.newcard-cta,.stepper,.kp-link';
+function dirFor(from, to, force) {
+  if (force) return force; if (!from) return 'none';
+  if (/^bio_/.test(to) && from === to.replace('bio_', 'vf_')) return 'sheet-open';
+  if (/^bio_/.test(from) && to === from.replace('bio_', 'vf_')) return 'sheet-close';
+  var a = DEPTH[from], b = DEPTH[to]; if (a === undefined || b === undefined) return 'fade';
+  return b > a ? 'push' : b < a ? 'pop' : 'fade';
+}
+function swap(newId, force) {
+  var all = [].slice.call(fr.querySelectorAll('.screen')), nw = fr.querySelector('.screen[data-screen=' + newId + ']'), old = $('.screen.on');
+  all.forEach(function (x) { clearTimeout(x._t); ANIMS.forEach(function (c) { x.classList.remove(c); }); if (x !== nw && x !== old) x.classList.remove('on'); });
+  if (old === nw) { nw.classList.add('on'); return; }
+  var d = dirFor(old && old.dataset.screen, newId, force);
+  nw.classList.add('on'); if (old) old.classList.remove('on');
+  if (old && d !== 'none' && !REDUCED) {
+    if (d === 'sheet-open') nw.classList.add('enter-sheet');
+    else if (d === 'sheet-close') old.classList.add('leaving', 'sheet-out');
+    else { old.classList.add('leaving', d === 'push' ? 'push-out' : d === 'pop' ? 'pop-out' : 'fade-out'); nw.classList.add(d + '-in', 'enter'); }
+    old._t = setTimeout(function () { ANIMS.concat(['push-out', 'pop-out', 'fade-out']).forEach(function (c) { old.classList.remove(c); }); }, 520);
+  } else nw.classList.add('enter');
+}
+function tagStagger(s) {}
+function show(id, force) {
+  clr(); st.buf = ''; st.lock = false;
+  if (id === 'list') id = st.card === 'ok' ? 'list_ok' : 'list_blk';
+  if (id === 'manage') id = st.card === 'ok' ? 'mgr_ok' : st.card === 'blk' ? 'mgr_blk' : 'mgr_inel';
+  swap(id, force);
+  st.cur = id; mark(id); renderRules(id);
+  var s = $('.screen.on');
+  if (/^vf_/.test(id)) {   /* sem biometria: a senha vira o botão principal */
+    var b = s.querySelector('[data-act=useBio]'), p = s.querySelector('[data-act=usePwd]');
+    b.style.display = bioOn() ? '' : 'none';
+    p.className = bioOn() ? 'link-sec' : 'btn-cta';
+  }
+  tagStagger(s);
+  if (/^pwd_|^digits$/.test(id)) { upKp(); var bk = s.querySelector('[data-bio]'); if (bk) bk.style.visibility = bioOn() ? '' : 'hidden'; }
+  if (id === 'bio_pin' || id === 'bio_unlock') {
+    var sh = s.querySelector('.bio-sheet'), bt = sh.querySelector('.bio-t'), bp = sh.querySelector('.bio-p');
+    sh.classList.remove('ok'); bt.textContent = 'Reconhecendo seu rosto'; bp.textContent = 'Olhe para a tela do celular.';
+    st.timers.push(setTimeout(function () { sh.classList.add('ok'); bt.textContent = 'Rosto reconhecido'; bp.textContent = 'Identidade confirmada.'; }, 1500));
+    st.timers.push(setTimeout(next, 2250));
+  }
+  if (id === 'proc') {
+    var li = s.querySelectorAll('.prog2 li'); [].forEach.call(li, function (x) { x.classList.remove('done'); });
+    [500, 1200, 1900].forEach(function (t, i) { st.timers.push(setTimeout(function () { li[i].classList.add('done'); }, t)); });
+    st.timers.push(setTimeout(function () { show('ok'); }, 2600));
+  }
+}
+function pwdReveal(on) {
+  var s = $('.screen.on'), d = s && s.querySelector('.pwd-card__d'); if (!d) return;
+  d.innerHTML = (on ? d.dataset.v.split('') : ['•', '•', '•', '•']).map(function (x) { return '<b>' + x + '</b>'; }).join('');
+  var h = s.querySelector('.hold'); h.classList.toggle('on', on); h.querySelector('span').textContent = on ? 'Solte para ocultar' : 'Segurar para ver';
+}
+fr.addEventListener('pointerdown', function (e) { if (e.target.closest('.hold')) pwdReveal(true); });
+fr.addEventListener('contextmenu', function (e) { if (e.target.closest('.hold')) e.preventDefault(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { document.addEventListener(ev, function () { if (st.cur === 'pin_show') pwdReveal(false); }); });
+function jump(id, g) { st.card = id === 'mgr_inel' ? 'inel' : g.card; st.ctx = g.ctx; st.pwdTry = 0; st.digTry = 0; exitViews(); show(id, 'fade'); }
+function next() { if (st.ctx === 'pin') show('pin_show'); else show(st.cur === 'bio_unlock' || st.cur === 'pwd_unlock' ? 'digits' : 'digits'); }
+
+/* teclado */
+function kpRoot() { var s = $('.screen.on'); return s ? s.querySelector('.kpw') : null; }
+function upKp() {
+  var r = kpRoot(); if (!r) return; var kind = r.dataset.kp, len = +r.dataset.len;
+  if (kind === 'pwd') [].forEach.call(r.querySelectorAll('.dots i'), function (d, i) { d.classList.toggle('on', i < st.buf.length); });
+  else [].forEach.call(r.querySelectorAll('.slots i'), function (d, i) { d.textContent = st.buf[i] ? '•' : ''; d.classList.toggle('on', !!st.buf[i]); });
+  if (st.buf.length >= len) {
+    st.lock = true; var dd = r.querySelector('.dots') || r.querySelector('.slots'); dd.classList.add('chk');
+    st.timers.push(setTimeout(function () { dd.classList.remove('chk'); st.lock = false; submitKp(); }, 700));
+  }
+}
+function failKp(msg, n) {
+  var r = kpRoot(), d = r.querySelector('.dots') || r.querySelector('.slots'), m = r.querySelector('.kp-msg');
+  if (r.dataset.kp === 'pwd') d.classList.add('err'); else d.style.borderColor = 'var(--color-danger)';
+  m.hidden = false; m.textContent = msg; st.lock = true;
+  st.timers.push(setTimeout(function () { st.lock = false; st.buf = ''; d.classList.remove('err'); d.style.borderColor = ''; upKp(); }, 600));
+}
+function submitKp() {
+  var r = kpRoot(); if (!r) return;
+  if (r.dataset.kp === 'pwd') {
+    if (st.buf === '123456') { st.pwdTry = 0; st.lock = true; r.querySelector('.dots').classList.add('okd'); st.timers.push(setTimeout(next, 320)); return; }
+    failKp('Senha incorreta. Tente novamente.');
+  } else {
+    if (st.buf === '4444') { st.digTry = 0; st.lock = true; r.querySelector('.slots').classList.add('okd'); st.timers.push(setTimeout(function () { show('proc'); }, 380)); return; }
+    failKp('Os dígitos não conferem. Tente novamente.');
+  }
+}
+fr.addEventListener('click', function (e) {
+  var k = e.target.closest('[data-key]');
+  if (k) { var r = kpRoot(); if (!r || st.lock || st.buf.length >= +r.dataset.len) return; if (k.dataset.key === 'del') st.buf = st.buf.slice(0, -1); else st.buf += k.dataset.key; upKp(); return; }
+  var t = e.target.closest('[data-act]'); if (!t) return; (A[t.dataset.act] || function () {})();
+});
+document.addEventListener('keydown', function (e) {
+  if (!/^pwd_|^digits$/.test(st.cur || '')) return; var r = kpRoot(); if (!r) return;
+  if (st.lock) return; if (/^[0-9]$/.test(e.key) && st.buf.length < +r.dataset.len) { st.buf += e.key; upKp(); } else if (e.key === 'Backspace') { st.buf = st.buf.slice(0, -1); upKp(); }
+});
+
+var parent = {mgr_ok: 'list', mgr_blk: 'list', mgr_inel: 'list', vf_pin: 'manage', bio_pin: 'vf_pin', pwd_pin: 'vf_pin', pin_show: 'manage',
+  vf_unlock: 'manage', bio_unlock: 'vf_unlock', pwd_unlock: 'vf_unlock', digits: 'vf_unlock'};
+function back() { var p = parent[st.cur]; if (p) show(p); }
+var A = {
+  back: back, manage: function () { show('manage'); },
+  oos: function () { toast('Fora do escopo deste protótipo'); }, support: function () { toast('Abriria o atendimento'); },
+  manageOk: function () { st.card = 'ok'; show('manage'); }, manageBlk: function () { st.card = 'blk'; show('manage'); },
+  verSenha: function () { st.ctx = 'pin'; show('vf_pin'); }, unlock: function () { st.ctx = 'unlock'; show('vf_unlock'); },
+  useBio: function () { if (!bioOn()) return; show(st.ctx === 'pin' ? 'bio_pin' : 'bio_unlock'); }, usePwd: function () { show(st.ctx === 'pin' ? 'pwd_pin' : 'pwd_unlock'); },
+  finish: function () { st.card = 'ok'; show('manage'); }
+};
+document.getElementById('restart').addEventListener('click', function () { st.card = 'ok'; st.ctx = 'pin'; st.pwdTry = 0; st.digTry = 0; exitViews(); show(START, 'fade'); });
+
+var gal = document.getElementById('gallery'), body = document.body, gbtn = document.getElementById('gridbtn'), bbtn = document.getElementById('benchbtn'), obtn = document.getElementById('openbtn'), built = false;
+function buildGallery() {
+  if (built) return; built = true;
+  GROUPS.forEach(function (g) {
+    var h = document.createElement('h2'); h.textContent = g.name; gal.appendChild(h);
+    var grid = document.createElement('div'); grid.className = 'gal-grid';
+    g.items.forEach(function (it) {
+      var src = fr.querySelector('.screen[data-screen=' + it[0] + ']').cloneNode(true);
+      src.className = 'screen'; [].forEach.call(src.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+      var m = document.createElement('div'); m.className = 'mini';
+      m.innerHTML = '<div class="sz"><div class="phone"><div class="phone__btn phone__btn--action"></div><div class="phone__btn phone__btn--vol-up"></div><div class="phone__btn phone__btn--vol-down"></div><div class="phone__btn phone__btn--power"></div><div class="phone__screen"><div class="island"></div><div class="phone__glare"></div><div class="indicator"></div></div></div></div><p>' + it[1] + '</p>';
+      var ps = m.querySelector('.phone__screen'); ps.insertBefore(src, ps.querySelector('.phone__glare'));
+      m.addEventListener('click', function () { jump(it[0], g); }); grid.appendChild(m);
+    });
+    gal.appendChild(grid);
+  });
+}
+function exitViews() { body.classList.remove('is-grid', 'is-bench', 'is-open'); gbtn.lastChild.textContent = ' Ver todas as telas'; bbtn.lastChild.textContent = ' Ver bench'; obtn.lastChild.textContent = ' Pontos em aberto'; fit(); }
+gbtn.addEventListener('click', function () { var on = body.classList.contains('is-grid'); exitViews(); if (!on) { buildGallery(); body.classList.add('is-grid'); gbtn.lastChild.textContent = ' Voltar ao protótipo'; } });
+bbtn.addEventListener('click', function () { var on = body.classList.contains('is-bench'); exitViews(); if (!on) { body.classList.add('is-bench'); bbtn.lastChild.textContent = ' Voltar ao protótipo'; } });
+
+obtn.addEventListener('click', function () { var on = body.classList.contains('is-open'); exitViews(); if (!on) { body.classList.add('is-open'); obtn.lastChild.textContent = ' Voltar ao protótipo'; } });
+
+var search = document.getElementById('search');
+search.addEventListener('input', function () {
+  var q = search.value.trim().toLowerCase();
+  [].forEach.call(list.querySelectorAll('.nav-group'), function (wrap) {
+    var any = false;
+    [].forEach.call(wrap.querySelectorAll('.screen-link'), function (b) { var hit = !q || b.dataset.label.indexOf(q) > -1; b.parentElement.style.display = hit ? '' : 'none'; if (hit) any = true; });
+    wrap.style.display = any ? '' : 'none'; if (q) openGroup(wrap);
+  });
+  if (!q) { closeOthers(groupOf[st.cur]); openGroup(groupOf[st.cur]); }
+});
+var stage = document.getElementById('stage'), sizer = document.getElementById('sizer'), phone = document.getElementById('phone');
+function fit() { var s = Math.min(1, (stage.clientHeight - 32) / 948, (stage.clientWidth - 32) / 452); s = Math.max(s, .3); sizer.style.width = 452 * s + 'px'; sizer.style.height = 948 * s + 'px'; phone.style.transform = 'scale(' + s + ')'; }
+window.addEventListener('resize', fit); show(START); fit();
+var exitBtn = document.getElementById('present-exit'), idle;
+function wake() { body.classList.add('is-awake'); clearTimeout(idle); idle = setTimeout(function () { body.classList.remove('is-awake'); }, 2000); }
+function setPresenting(on) {
+  if (body.classList.contains('is-presenting') === on) return; if (on) exitViews();
+  body.classList.toggle('is-presenting', on); fit();
+  if (on) { wake(); if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); } else if (document.fullscreenElement) document.exitFullscreen();
+}
+document.getElementById('present').addEventListener('click', function () { setPresenting(true); });
+exitBtn.addEventListener('click', function () { setPresenting(false); });
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) setPresenting(false); fit(); });
+document.addEventListener('keydown', function (e) {
+  var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
+  if (e.key === 'Escape' && body.classList.contains('is-presenting')) setPresenting(false);
+  else if ((e.key === 'p' || e.key === 'P') && !typing && !/^pwd_|^digits$/.test(st.cur || '') && !e.metaKey && !e.ctrlKey && !e.altKey) setPresenting(!body.classList.contains('is-presenting'));
+});
+document.addEventListener('mousemove', wake);
+if (/[?&]apresentar\b/.test(location.search)) setPresenting(true);
+</script></body></html>
