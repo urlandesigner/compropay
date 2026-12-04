@@ -27,6 +27,7 @@ isso ela tenta compilar a raiz, que não tem build, e o preview quebra.
 | [`ComproPay Site/`](ComproPay%20Site/README.md) | Landing one-page da carteira digital, com as trilhas de lojista e de usuário final e formulário de qualificação |
 | [`ComproPay Wiki/`](ComproPay%20Wiki/README.md) | Central de ajuda do app, com busca por palavra, filtro por categoria e uma página para cada pergunta |
 | [`Maquininha Roxinha/`](Maquininha%20Roxinha/README.md) | Terminal de maquininha, da cobrança e do Pix ao estorno e aos relatórios |
+| [`Senha e Desbloqueio de Cartão/`](Senha%20e%20Desbloqueio%20de%20Cart%C3%A3o/README.md) | Protótipo navegável do fluxo de ver a senha do cartão e de desbloquear um cartão bloqueado pelo antifraude, para o time de produto e design percorrer as telas, ler as regras de cada uma e acompanhar os pontos em aberto. |
 
 ## Como está organizado
 
